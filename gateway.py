@@ -314,6 +314,9 @@ class H(BaseHTTPRequestHandler):
             sentry.record(sentry.check('GET', self.path, authed=(MARSHAL_KEY in self.path)), 'GET', self.path)
         if p == '/':
             self._send(200, INDEX)
+        elif p == '/portal' or p == '/portal/':
+            fp = os.path.join(HERE, 'index.html')
+            self._send(200, open(fp, encoding='utf-8').read(), 'text/html; charset=utf-8')
         elif p == '/status.json':
             self._send(200, json.dumps({k: is_up(a['port']) for k, a in APPS.items()}), 'application/json')
         elif p == '/healthz':
