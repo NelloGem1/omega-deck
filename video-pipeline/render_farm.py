@@ -331,6 +331,8 @@ class Handler(BaseHTTPRequestHandler):
             rows=''.join(f'<p><a style="color:#ffd60a" href="/file/{j}">{j}</a> — {JOBS[j].get("status","?")} {JOBS[j].get("pct","")}% {JOBS[j].get("title","")} {JOBS[j].get("vault","")}</p>'
                          for j in sorted(JOBS, key=lambda k:JOBS[k].get('ts',0), reverse=True))
             self._send(200,GALLERY.replace('__JOBS__',rows or '<p style=color:#666>no renders yet</p>'))
+        elif p == '/cuts':
+            self._send(200, open(os.path.join(HERE, 'index.html'), encoding='utf-8').read(), 'text/html; charset=utf-8')
         elif p.startswith('/status/'):
             jid=p.split('/')[-1]; self._send(200,json.dumps(JOBS.get(jid,{'status':'unknown'})),'application/json')
         elif p.startswith('/file/'):

@@ -55,7 +55,7 @@ async function load(){
   const ps=d.proposals||[];
   const appr=ps.filter(p=>p.status=='approved').length, pend=ps.filter(p=>p.status=='pending').length;
   document.getElementById('stats').innerHTML=
-   `<span>◈ <b>${ps.length}</b> proposals</span><span>◈ <b>${pend}</b> pending</b></span><span>◈ <b>${appr}</b> approved</span>`;
+   `<span>◈ <b>${ps.length}</b> proposals</span><span>◈ <b>${pend}</b> pending</span><span>◈ <b>${appr}</b> approved</span>`;
   document.getElementById('list').innerHTML=ps.map(p=>`
    <div class="card"><h3>${esc(p.title)}<span class="tag ${p.status}">${p.status.toUpperCase()}</span></h3>
     <div class="meta">#${p.id} · ${esc(p.author)} · ${p.ts}</div>

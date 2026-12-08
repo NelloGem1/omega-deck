@@ -181,7 +181,7 @@ footer a:hover{color:var(--cyan)}
 </footer>
 <script>
 if(location.port==='8088'){
- const MAP=[['academy/','/learning/'],['ainet/index.html','/ainet'],['ops-board/index.html','http://localhost:8901/'],['video-pipeline/index.html','http://localhost:8898/']];
+ const MAP=[['academy/','/learning/'],['ainet/index.html','/ainet'],['ops-board/index.html','http://localhost:8901/'],['video-pipeline/index.html','http://localhost:8898/cuts']];
  document.querySelectorAll('a[href]').forEach(a=>{for(const [f,t] of MAP){
   if(a.getAttribute('href').startsWith(f)){a.href=t+a.getAttribute('href').slice(f.length);break}}});
 }
