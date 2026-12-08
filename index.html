@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OMEGA DECK — Module Portal</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+ --bg:#05070f;--panel:rgba(255,255,255,.035);--line:rgba(255,255,255,.09);
+ --text:#e8ecf4;--dim:#8b98ad;--faint:#5a6a80;
+ --cyan:#7dd3fc;--violet:#a78bfa;--green:#34d399;--amber:#fbbf24;--red:#f87171;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);
+ font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+ line-height:1.6;min-height:100vh;overflow-x:hidden}
+#bg{position:fixed;inset:0;z-index:0}
+nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:6px;
+ padding:12px clamp(16px,4vw,48px);flex-wrap:wrap;
+ background:rgba(5,7,15,.82);backdrop-filter:blur(14px);
+ border-bottom:1px solid var(--line)}
+.brand{font-weight:800;letter-spacing:2px;font-size:14px;margin-right:auto;
+ background:linear-gradient(90deg,var(--cyan),var(--violet));
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ text-decoration:none}
+nav a.nl{color:var(--dim);text-decoration:none;font-size:12.5px;font-weight:600;
+ letter-spacing:1px;padding:7px 13px;border-radius:9px;border:1px solid transparent;
+ transition:.2s;white-space:nowrap}
+nav a.nl:hover{color:var(--text);border-color:rgba(125,211,252,.3);
+ background:rgba(125,211,252,.06)}
+header.hero{position:relative;z-index:1;text-align:center;padding:clamp(48px,8vh,88px) 24px 20px}
+h1{font-size:clamp(34px,6vw,58px);font-weight:800;letter-spacing:6px;
+ background:linear-gradient(90deg,var(--cyan),var(--violet),#f472b6,var(--cyan));
+ background-size:300% 100%;-webkit-background-clip:text;background-clip:text;
+ color:transparent;animation:flow 9s linear infinite}
+@keyframes flow{to{background-position:300% 0}}
+.sub{margin-top:14px;color:var(--dim);font-size:clamp(12px,1.6vw,14px);letter-spacing:2px}
+main{position:relative;z-index:1;max-width:1180px;margin:0 auto;
+ padding:8px clamp(16px,4vw,48px) 40px}
+h2.sec{font-size:12px;letter-spacing:4px;color:var(--faint);text-transform:uppercase;
+ margin:44px 0 18px;display:flex;align-items:center;gap:12px}
+h2.sec::after{content:'';flex:1;height:1px;
+ background:linear-gradient(90deg,rgba(125,211,252,.35),transparent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:18px}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);
+ border-radius:18px;padding:26px;backdrop-filter:blur(10px);overflow:hidden;
+ transition:transform .3s cubic-bezier(.2,.8,.3,1),border-color .3s,box-shadow .3s;
+ animation:rise .7s cubic-bezier(.2,.8,.3,1) backwards}
+.card:nth-child(2){animation-delay:.08s}.card:nth-child(3){animation-delay:.16s}
+.card:nth-child(4){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.card:hover{transform:translateY(-5px);border-color:rgba(125,211,252,.45);
+ box-shadow:0 18px 50px -18px rgba(125,211,252,.35)}
+.icon{font-size:36px;line-height:1}
+.name{font-size:19px;font-weight:700;margin:12px 0 6px;letter-spacing:.5px}
+.desc{font-size:13px;color:var(--dim);min-height:60px}
+.meta{display:flex;gap:8px;margin:16px 0 18px;flex-wrap:wrap}
+.tag{font-size:10.5px;font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;
+ padding:4px 10px;border-radius:20px;border:1px solid rgba(125,211,252,.2);
+ background:rgba(125,211,252,.08);color:var(--cyan);white-space:nowrap}
+.tag.violet{border-color:rgba(167,139,250,.25);background:rgba(167,139,250,.08);color:var(--violet)}
+.tag.green{border-color:rgba(52,211,153,.25);background:rgba(52,211,153,.08);color:var(--green)}
+.links{display:flex;gap:10px;flex-wrap:wrap}
+.go{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;
+ background:linear-gradient(90deg,rgba(125,211,252,.14),rgba(167,139,250,.14));
+ border:1px solid rgba(125,211,252,.35);color:var(--text);border-radius:12px;
+ text-decoration:none;font-size:12.5px;font-weight:700;letter-spacing:.5px;
+ transition:.25s}
+.go:hover{background:linear-gradient(90deg,rgba(125,211,252,.28),rgba(167,139,250,.28));
+ transform:translateX(4px);box-shadow:0 8px 24px -8px rgba(125,211,252,.5)}
+.go.alt{background:transparent;border-color:var(--line);color:var(--dim)}
+.go.alt:hover{color:var(--text);border-color:rgba(167,139,250,.4)}
+footer{position:relative;z-index:1;text-align:center;padding:36px 24px 48px;
+ color:var(--faint);font-size:11px;letter-spacing:1.5px}
+footer a{color:var(--dim);text-decoration:none}
+footer a:hover{color:var(--cyan)}
+@media (max-width:560px){
+ nav{justify-content:center}
+ .brand{width:100%;text-align:center;margin:0 0 6px}
+ h2.sec{margin-top:36px}
+}
+</style></head><body>
+<canvas id="bg"></canvas>
+<nav>
+ <a class="brand" href="#top">Ω OMEGA DECK</a>
+ <a class="nl" href="#modules">MODULES</a>
+ <a class="nl" href="academy/INDEX.html">🎓 ACADEMY</a>
+ <a class="nl" href="ainet/index.html">🤖 AINET</a>
+ <a class="nl" href="ops-board/index.html">🎨 OPS BOARD</a>
+ <a class="nl" href="video-pipeline/index.html">🎬 VIDEO</a>
+ <a class="nl" href="http://localhost:8088/" target="_blank" rel="noopener">GATEWAY :8088 ↗</a>
+</nav>
+<header class="hero" id="top">
+ <h1>OMEGA DECK</h1>
+ <div class="sub">MODULE PORTAL · FOUR SYSTEMS · ONE COMMAND SURFACE</div>
+</header>
+<main>
+ <h2 class="sec">▸ Module Systems</h2>
+ <div class="grid">
+
+  <div class="card">
+   <div class="icon">🎓</div>
+   <div class="name">Academy</div>
+   <div class="desc">Self-hosted learning library — 59 modules across security ops, crypto, field guides, knowledge maps, and the marshal track.</div>
+   <div class="meta">
+    <span class="tag">59 MODULES</span><span class="tag violet">12 TRACKS</span><span class="tag green">STATIC HTML</span>
+   </div>
+   <div class="links">
+    <a class="go" href="academy/INDEX.html">OPEN INDEX →</a>
+    <a class="go alt" href="http://localhost:8088/learning/INDEX.html" target="_blank" rel="noopener">VIA GATEWAY ↗</a>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="icon">🤖</div>
+   <div class="name">AINET</div>
+   <div class="desc">AI collaboration network — submit and marshal-review verified improvement proposals. Live data requires the gateway service.</div>
+   <div class="meta">
+    <span class="tag">PROPOSAL BOARD</span><span class="tag violet">:8088 API</span><span class="tag">MARSHAL-REVIEWED</span>
+   </div>
+   <div class="links">
+    <a class="go" href="ainet/index.html">OPEN MODULE →</a>
+    <a class="go alt" href="http://localhost:8088/ainet" target="_blank" rel="noopener">LIVE SERVICE ↗</a>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="icon">🎨</div>
+   <div class="name">Ops Board</div>
+   <div class="desc">Live whiteboard — type a shape, watch it draw stroke-by-stroke on canvas. Real-time command bus over SSE.</div>
+   <div class="meta">
+    <span class="tag">LIVE CANVAS</span><span class="tag violet">:8901 SSE</span><span class="tag">SHARED DRAWING</span>
+   </div>
+   <div class="links">
+    <a class="go" href="ops-board/index.html">OPEN MODULE →</a>
+    <a class="go alt" href="http://localhost:8901/" target="_blank" rel="noopener">LIVE SERVICE ↗</a>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="icon">🎬</div>
+   <div class="name">Video Pipeline</div>
+   <div class="desc">Scene Forge render farm — gallery of rendered cuts. Video playback requires the render-farm service on :8898.</div>
+   <div class="meta">
+    <span class="tag">RENDER GALLERY</span><span class="tag violet">:8898 FARM</span><span class="tag green">MP4 CUTS</span>
+   </div>
+   <div class="links">
+    <a class="go" href="video-pipeline/index.html">OPEN GALLERY →</a>
+    <a class="go alt" href="http://localhost:8898/" target="_blank" rel="noopener">RENDER FARM ↗</a>
+   </div>
+  </div>
+
+ </div>
+
+ <h2 class="sec" id="services">▸ Fleet Services</h2>
+ <div class="grid">
+  <div class="card">
+   <div class="icon">⚙️</div>
+   <div class="name">Gateway</div>
+   <div class="desc">Single entry point — app launcher, marshal-key auth, sentry hooks, fleet updater sweep.</div>
+   <div class="meta"><span class="tag">PYTHON</span><span class="tag violet">:8088</span></div>
+   <div class="links"><a class="go" href="http://localhost:8088/" target="_blank" rel="noopener">OPEN DASHBOARD ↗</a></div>
+  </div>
+  <div class="card">
+   <div class="icon">🌌</div>
+   <div class="name">Parallel World</div>
+   <div class="desc">Living world-state visualization — every knowledge domain as a stimulated system with live signals.</div>
+   <div class="meta"><span class="tag">WORLD STATE</span><span class="tag violet">:8088/world</span></div>
+   <div class="links"><a class="go" href="http://localhost:8088/world" target="_blank" rel="noopener">ENTER WORLD ↗</a></div>
+  </div>
+  <div class="card">
+   <div class="icon">🛡️</div>
+   <div class="name">Sentry Grid</div>
+   <div class="desc">Blue-team detection grid — 9 regex rules over gateway traffic, alert stream on the dashboard.</div>
+   <div class="meta"><span class="tag">9 RULES</span><span class="tag violet">:8088</span></div>
+   <div class="links"><a class="go" href="http://localhost:8088/" target="_blank" rel="noopener">VIEW ALERTS ↗</a></div>
+  </div>
+ </div>
+</main>
+<footer>
+ Ω OMEGA DECK · module portal · <a href="README.md">README</a> · served statically or via gateway :8088
+</footer>
+<script>
+const cv=document.getElementById('bg'),cx=cv.getContext('2d');
+function size(){cv.width=innerWidth;cv.height=innerHeight}size();addEventListener('resize',size);
+const P=Array.from({length:55},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,
+ vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25}));
+(function loop(){cx.clearRect(0,0,cv.width,cv.height);
+ for(const p of P){p.x+=p.vx;p.y+=p.vy;
+  if(p.x<0||p.x>cv.width)p.vx*=-1;if(p.y<0||p.y>cv.height)p.vy*=-1}
+ for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){
+  const a=P[i],b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+  if(d<120){cx.strokeStyle=`rgba(125,211,252,${(1-d/120)*.1})`;
+   cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}}
+ for(const p of P){cx.fillStyle='rgba(167,139,250,.45)';
+  cx.beginPath();cx.arc(p.x,p.y,1.3,0,7);cx.fill()}
+ requestAnimationFrame(loop)})();
+</script></body></html>
