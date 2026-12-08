@@ -73,7 +73,7 @@ a.back{{display:inline-block;margin:24px;color:#7dd3fc;text-decoration:none;font
  <input id="q" placeholder="search modules…" oninput="filt()">
 </header>
 <main>{sections}</main>
-<a class="back" href="/">← back to fleet command</a>
+<a class="back" href="/portal">← back to omega deck</a>
 <script>
 function filt(){{const q=document.getElementById('q').value.toLowerCase();
  document.querySelectorAll('.mod').forEach(m=>{{m.classList.toggle('hide',!m.textContent.toLowerCase().includes(q))}});

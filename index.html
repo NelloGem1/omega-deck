@@ -27,6 +27,9 @@ nav a.nl{color:var(--dim);text-decoration:none;font-size:12.5px;font-weight:600;
  transition:.2s;white-space:nowrap}
 nav a.nl:hover{color:var(--text);border-color:rgba(125,211,252,.3);
  background:rgba(125,211,252,.06)}
+#navToggle{display:none;background:none;border:1px solid var(--line);border-radius:9px;
+ color:var(--dim);font-size:15px;padding:6px 11px;cursor:pointer;margin-left:auto}
+#navToggle:hover{color:var(--text);border-color:rgba(125,211,252,.4)}
 header.hero{position:relative;z-index:1;text-align:center;padding:clamp(48px,8vh,88px) 24px 20px}
 h1{font-size:clamp(34px,6vw,58px);font-weight:800;letter-spacing:6px;
  background:linear-gradient(90deg,var(--cyan),var(--violet),#f472b6,var(--cyan));
@@ -73,9 +76,12 @@ footer{position:relative;z-index:1;text-align:center;padding:36px 24px 48px;
  color:var(--faint);font-size:11px;letter-spacing:1.5px}
 footer a{color:var(--dim);text-decoration:none}
 footer a:hover{color:var(--cyan)}
-@media (max-width:560px){
- nav{justify-content:center}
- .brand{width:100%;text-align:center;margin:0 0 6px}
+@media (max-width:720px){
+ nav{flex-direction:column;align-items:stretch;gap:8px;padding:12px 16px}
+ .brand{width:100%;text-align:center;margin:0}
+ #navToggle{display:block;margin:0 auto}
+ nav:not(.open) a.nl{display:none}
+ nav.open a.nl{display:block;text-align:center}
  h2.sec{margin-top:36px}
 }
 </style></head><body>
@@ -87,14 +93,16 @@ footer a:hover{color:var(--cyan)}
  <a class="nl" href="ainet/index.html">🤖 AINET</a>
  <a class="nl" href="ops-board/index.html">🎨 OPS BOARD</a>
  <a class="nl" href="video-pipeline/index.html">🎬 VIDEO</a>
+ <a class="nl" href="world/index.html">🌌 WORLD</a>
  <a class="nl" href="http://localhost:8088/" target="_blank" rel="noopener">GATEWAY :8088 ↗</a>
+ <button id="navToggle" aria-label="menu" onclick="document.querySelector('nav').classList.toggle('open')">☰</button>
 </nav>
 <header class="hero" id="top">
  <h1>OMEGA DECK</h1>
- <div class="sub">MODULE PORTAL · FOUR SYSTEMS · ONE COMMAND SURFACE</div>
+ <div class="sub">MODULE PORTAL · UNIFIED COMMAND SURFACE</div>
 </header>
 <main>
- <h2 class="sec">▸ Module Systems</h2>
+ <h2 class="sec" id="modules">▸ Module Systems</h2>
  <div class="grid">
 
   <div class="card">
@@ -181,7 +189,7 @@ footer a:hover{color:var(--cyan)}
 </footer>
 <script>
 if(location.port==='8088'){
- const MAP=[['academy/','/learning/'],['ainet/index.html','/ainet'],['ops-board/index.html','http://localhost:8901/'],['video-pipeline/index.html','http://localhost:8898/cuts']];
+ const MAP=[['academy/','/learning/'],['ainet/index.html','/ainet'],['ops-board/index.html','http://localhost:8901/'],['video-pipeline/index.html','http://localhost:8898/cuts'],['world/index.html','/world']];
  document.querySelectorAll('a[href]').forEach(a=>{for(const [f,t] of MAP){
   if(a.getAttribute('href').startsWith(f)){a.href=t+a.getAttribute('href').slice(f.length);break}}});
 }

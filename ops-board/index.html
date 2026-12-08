@@ -150,4 +150,7 @@ es.onmessage=e=>{try{const c=JSON.parse(e.data);
  if(c.shape==='clear')clearBoard();else startJob(c.shape,c.args||[])}catch(_){}};
 es.onerror=()=>status('connection lost — retrying…');
 drawBase();requestAnimationFrame(frame);
-</script><a href="http://localhost:8088/world" style="position:fixed;left:14px;bottom:14px;z-index:99999;background:rgba(5,7,15,.88);border:1px solid rgba(125,211,252,.4);color:#7dd3fc;padding:8px 14px;border-radius:10px;font:600 12px monospace;text-decoration:none;backdrop-filter:blur(8px);box-shadow:0 0 18px -4px rgba(125,211,252,.4)">🌌 PARALLEL WORLD</a></body></html>
+</script><div style="position:fixed;left:14px;bottom:14px;z-index:99999;display:flex;gap:8px">
+<a href="http://localhost:8088/world" style="background:rgba(5,7,15,.88);border:1px solid rgba(125,211,252,.4);color:#7dd3fc;padding:8px 14px;border-radius:10px;font:600 12px monospace;text-decoration:none;backdrop-filter:blur(8px);box-shadow:0 0 18px -4px rgba(125,211,252,.4)">🌌 PARALLEL WORLD</a>
+<a href="http://localhost:8088/portal" style="background:rgba(5,7,15,.88);border:1px solid rgba(167,139,250,.4);color:#a78bfa;padding:8px 14px;border-radius:10px;font:600 12px monospace;text-decoration:none;backdrop-filter:blur(8px);box-shadow:0 0 18px -4px rgba(167,139,250,.4)">← OMEGA DECK</a>
+</div></body></html>
