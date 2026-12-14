@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
-OMEGA SECURE GATEWAY v2.0 - ROBUST EDITION
+OMEGA SECURE GATEWAY v2.1 - ROBUST + CORS ENABLED
 - Header-Based Authentication (X-Marshal-Key)
 - Path Traversal Protection
 - Crash-Proof Socket Handling (Fixes WinError 10053)
+- CORS Support for Browser Fetch API
 """
 
 import os
@@ -143,7 +144,7 @@ footer{position:relative;z-index:2;text-align:center;padding:30px;color:#4a5568;
 <div class="stats hidden" id="stats"></div>
 <section class="hidden"><h2>▸ Active Systems</h2><div class="grid" id="g"></div></section>
 <section class="hidden"><h2>🌍 Real World</h2><div class="grid" id="real"></div></section>
-<footer class="hidden" id="main-footer">OMEGA FLEET v2.0 // SECURE HEADER AUTH</footer>
+<footer class="hidden" id="main-footer">OMEGA FLEET v2.1 // SECURE HEADER AUTH + CORS</footer>
 
 <script>
 let CURRENT_KEY = '';
@@ -267,6 +268,11 @@ class OmegaHandler(BaseHTTPRequestHandler):
     def _send_json(self, data, code=200):
         try:
             self.send_response(code)
+            # --- CRITICAL CORS HEADERS FOR BROWSER FETCH ---
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('Access-Control-Allow-Headers', 'Content-Type, X-Marshal-Key')
+            self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+            # -----------------------------------------------
             self.send_header('Content-Type', 'application/json')
             self.end_headers()
             payload = json.dumps(data).encode()
@@ -280,6 +286,11 @@ class OmegaHandler(BaseHTTPRequestHandler):
     def _send_html(self, html, code=200):
         try:
             self.send_response(code)
+            # --- CRITICAL CORS HEADERS FOR BROWSER FETCH ---
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('Access-Control-Allow-Headers', 'Content-Type, X-Marshal-Key')
+            self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+            # -----------------------------------------------
             self.send_header('Content-Type', 'text/html')
             self.end_headers()
             self.wfile.write(html.encode())
@@ -288,6 +299,14 @@ class OmegaHandler(BaseHTTPRequestHandler):
             pass
         except Exception as e:
             print(f"[ERROR] Send HTML failed: {e}")
+
+    def do_OPTIONS(self):
+        """Handle CORS pre-flight requests."""
+        self.send_response(200)
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type, X-Marshal-Key')
+        self.end_headers()
 
     def do_GET(self):
         try:
