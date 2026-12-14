@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-OMEGA SECURE GATEWAY v2.0
+OMEGA SECURE GATEWAY v2.0 - ROBUST EDITION
 - Header-Based Authentication (X-Marshal-Key)
 - Path Traversal Protection
-- Live Telemetry & Fleet Status
+- Crash-Proof Socket Handling (Fixes WinError 10053)
 """
 
 import os
@@ -61,7 +61,7 @@ REALAPPS = {
     'zap':       {'name':'OWASP ZAP','desc':'Dynamic web app scanner','icon':'🛡️','exe':r'C:\Program Files\ZAP\Zed Attack Proxy\ZAP.exe'},
     'keepass':   {'name':'KeePassXC','desc':'Local password vault','icon':'🗝️','exe':r'C:\Program Files\KeePassXC\KeePassXC.exe'},
     'veracrypt': {'name':'VeraCrypt','desc':'On-the-fly disk encryption','icon':'🔐','exe':r'C:\Program Files\VeraCrypt\VeraCrypt.exe'},
-    'vscode':    {'name':'VS Code','desc':'Code editor','icon':'💻','exe':r'C:\Users\neilh\AppData\Local\Programs\Microsoft VS Code\Code.exe'},
+    'vscode':    {'name':'VS Code','desc':'Code editor','icon':'💻','exe':r'C:\Users\Neilbert G. Carillo\AppData\Local\Programs\Microsoft VS Code\Code.exe'},
 }
 
 # --- SECURITY HELPERS ---
@@ -265,88 +265,118 @@ class OmegaHandler(BaseHTTPRequestHandler):
         pass # Suppress default logging to prevent leaks
 
     def _send_json(self, data, code=200):
-        self.send_response(code)
-        self.send_header('Content-Type', 'application/json')
-        self.end_headers()
-        self.wfile.write(json.dumps(data).encode())
+        try:
+            self.send_response(code)
+            self.send_header('Content-Type', 'application/json')
+            self.end_headers()
+            payload = json.dumps(data).encode()
+            self.wfile.write(payload)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            # Client disconnected abruptly; ignore silently
+            pass
+        except Exception as e:
+            print(f"[ERROR] Send JSON failed: {e}")
 
     def _send_html(self, html, code=200):
-        self.send_response(code)
-        self.send_header('Content-Type', 'text/html')
-        self.end_headers()
-        self.wfile.write(html.encode())
+        try:
+            self.send_response(code)
+            self.send_header('Content-Type', 'text/html')
+            self.end_headers()
+            self.wfile.write(html.encode())
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            # Client disconnected abruptly; ignore silently
+            pass
+        except Exception as e:
+            print(f"[ERROR] Send HTML failed: {e}")
 
     def do_GET(self):
-        parsed = urlparse(self.path)
-        path = unquote(parsed.path)
+        try:
+            parsed = urlparse(self.path)
+            path = unquote(parsed.path)
 
-        if path == '/':
-            self._send_html(INDEX_HTML)
-            
-        elif path == '/status.json':
-            if not check_auth(self.headers):
-                self._send_json({'error': 'Unauthorized'}, 401)
-                return
-            status = {k: is_up(a['port']) for k, a in APPS.items()}
-            self._send_json(status)
+            if path == '/':
+                self._send_html(INDEX_HTML)
+                
+            elif path == '/status.json':
+                if not check_auth(self.headers):
+                    self._send_json({'error': 'Unauthorized'}, 401)
+                    return
+                status = {k: is_up(a['port']) for k, a in APPS.items()}
+                self._send_json(status)
 
-        elif path == '/metadata.json':
-            if not check_auth(self.headers):
-                self._send_json({'error': 'Unauthorized'}, 401)
-                return
-            self._send_json({'apps': APPS})
+            elif path == '/metadata.json':
+                if not check_auth(self.headers):
+                    self._send_json({'error': 'Unauthorized'}, 401)
+                    return
+                self._send_json({'apps': APPS})
 
-        elif path == '/realapps.json':
-            if not check_auth(self.headers):
-                self._send_json({'error': 'Unauthorized'}, 401)
-                return
-            result = {}
-            for k, a in REALAPPS.items():
-                exists = bool(a['exe'] and os.path.exists(a['exe']))
-                result[k] = {
-                    'name': a['name'],
-                    'desc': a['desc'],
-                    'icon': a['icon'],
-                    'installed': exists
-                }
-            self._send_json(result)
-            
-        else:
-            self._send_json({'error': 'Not Found'}, 404)
+            elif path == '/realapps.json':
+                if not check_auth(self.headers):
+                    self._send_json({'error': 'Unauthorized'}, 401)
+                    return
+                result = {}
+                for k, a in REALAPPS.items():
+                    exists = bool(a['exe'] and os.path.exists(a['exe']))
+                    result[k] = {
+                        'name': a['name'],
+                        'desc': a['desc'],
+                        'icon': a['icon'],
+                        'installed': exists
+                    }
+                self._send_json(result)
+                
+            else:
+                self._send_json({'error': 'Not Found'}, 404)
+        
+        except Exception as e:
+            # Catch-all to prevent thread death
+            print(f"[CRITICAL] Unhandled GET error: {e}")
+            try:
+                self._send_json({'error': 'Internal Server Error'}, 500)
+            except:
+                pass
 
     def do_POST(self):
-        parsed = urlparse(self.path)
-        path = unquote(parsed.path)
+        try:
+            parsed = urlparse(self.path)
+            path = unquote(parsed.path)
 
-        if not check_auth(self.headers):
-            self._send_json({'error': 'Unauthorized'}, 401)
-            return
+            if not check_auth(self.headers):
+                self._send_json({'error': 'Unauthorized'}, 401)
+                return
 
-        if path.startswith('/api/launch/'):
-            app_id = path.split('/')[-1]
-            if app_id in APPS:
-                cmd = APPS[app_id].get('cmd')
-                if cmd:
-                    threading.Thread(target=lambda: subprocess.Popen(cmd, cwd=HERE)).start()
-                    self._send_json({'status': 'launched'})
+            if path.startswith('/api/launch/'):
+                app_id = path.split('/')[-1]
+                if app_id in APPS:
+                    cmd = APPS[app_id].get('cmd')
+                    if cmd:
+                        threading.Thread(target=lambda: subprocess.Popen(cmd, cwd=HERE)).start()
+                        self._send_json({'status': 'launched'})
+                    else:
+                        self._send_json({'error': 'No command defined'}, 400)
                 else:
-                    self._send_json({'error': 'No command defined'}, 400)
-            else:
-                self._send_json({'error': 'App not found'}, 404)
+                    self._send_json({'error': 'App not found'}, 404)
 
-        elif path.startswith('/api/launch-real/'):
-            app_key = path.split('/')[-1]
-            if app_key in REALAPPS:
-                exe = REALAPPS[app_key]['exe']
-                if exe and os.path.exists(exe):
-                    os.startfile(exe)
-                    self._send_json({'status': 'launched'})
+            elif path.startswith('/api/launch-real/'):
+                app_key = path.split('/')[-1]
+                if app_key in REALAPPS:
+                    exe = REALAPPS[app_key]['exe']
+                    if exe and os.path.exists(exe):
+                        os.startfile(exe)
+                        self._send_json({'status': 'launched'})
+                    else:
+                        self._send_json({'error': 'Executable missing'}, 404)
                 else:
-                    self._send_json({'error': 'Executable missing'}, 404)
+                    self._send_json({'error': 'App not found'}, 404)
             else:
-                self._send_json({'error': 'App not found'}, 404)
-        else:
-            self._send_json({'error': 'Not Found'}, 404)
+                self._send_json({'error': 'Not Found'}, 404)
+        
+        except Exception as e:
+            print(f"[CRITICAL] Unhandled POST error: {e}")
+            try:
+                self._send_json({'error': 'Internal Server Error'}, 500)
+            except:
+                pass
 
 if __name__ == '__main__':
     print(f'OMEGA SECURE GATEWAY → http://localhost:{PORT}')
