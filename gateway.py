@@ -202,7 +202,7 @@ async function load(){
    <div class="desc">${a.desc}</div>
    <div class="meta"><span class="tag ${a.file?'file':''}">${a.port?'PORT '+a.port:'LOCAL FILE'}</span>
    <span class="tag">${up?'● ONLINE':'○ OFFLINE'}</span></div>
-   <a class="go" href="${href}" target="_blank">LAUNCH ${up?'':'(offline)'} →</a></div>`}).join('')}
+   <a class="go" href="${href}" target="_blank">START ${up?'':'(offline)'} →</a></div>`}).join('')}
 load();setInterval(load,2000);
 async function sys(){
  try{
@@ -268,7 +268,7 @@ async function real(){try{
    <div class="icon">${a.icon}</div><div class="name">${a.name}</div>
    <div class="desc">${a.desc}</div>
    <div class="meta"><span class="tag file">DESKTOP APP</span><span class="tag">${a.exe?'INSTALLED':'MISSING'}</span></div>
-   <a class="go" href="/launch/${k}?key=${KEY}" target="_blank">▶ LAUNCH →</a></div>`).join('');
+   <a class="go" href="/launch/${k}?key=${KEY}" target="_blank">▶ START →</a></div>`).join('');
 }catch(e){}}
 real();setInterval(real,30000);
 let VER=null;
