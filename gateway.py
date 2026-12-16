@@ -267,7 +267,7 @@ vit();setInterval(vit,2000);
 async function real(){try{
  const d=await (await fetch('/realapps.json')).json();
  document.getElementById('real').innerHTML=Object.entries(d).map(([k,a])=>`
-  <div class="card"><span class="dot up"></span>
+  <div class="card" data-href="/launch/${k}?key=${KEY}"><span class="dot up"></span>
    <div class="icon">${a.icon}</div><div class="name">${a.name}</div>
    <div class="desc">${a.desc}</div>
    <div class="meta"><span class="tag file">DESKTOP APP</span><span class="tag">${a.exe?'INSTALLED':'MISSING'}</span></div>
