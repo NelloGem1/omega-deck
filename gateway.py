@@ -156,6 +156,8 @@ footer{position:relative;z-index:2;text-align:center;padding:30px;color:#4a5568;
 .vfill{height:100%;border-radius:5px;transition:width .8s cubic-bezier(.2,.8,.3,1)}
 .vsub{font-size:11px;color:#5a6a80;font-family:monospace;margin-top:8px}
 ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:#1e293b;border-radius:5px}
+.card[data-href]{cursor:pointer}
+@media(max-width:600px){.grid{grid-template-columns:1fr!important;gap:12px}.card{padding:16px}}
 </style></head><body>
 <canvas id="bg"></canvas>
 <header>
@@ -197,12 +199,13 @@ async function load(){
  document.getElementById('g').innerHTML=Object.entries(APPS).map(([k,a])=>{
   const up=a.file?true:st[k];
   const href=a.file?('file:///'+a.file.replace(/\\\\/g,'/')):('/go/'+k);
-  return `<div class="card"><span class="dot ${up?'up':''}"></span>
+  return `<div class="card" data-href="${href}"><span class="dot ${up?'up':''}"></span>
    <div class="icon">${a.icon}</div><div class="name">${a.name}</div>
    <div class="desc">${a.desc}</div>
    <div class="meta"><span class="tag ${a.file?'file':''}">${a.port?'PORT '+a.port:'LOCAL FILE'}</span>
    <span class="tag">${up?'● ONLINE':'○ OFFLINE'}</span></div>
    <a class="go" href="${href}" target="_blank">START ${up?'':'(offline)'} →</a></div>`}).join('')}
+document.addEventListener('click',e=>{if(e.target.closest('a'))return;const c=e.target.closest('.card[data-href]');if(c)window.open(c.dataset.href,'_blank')});
 load();setInterval(load,2000);
 async function sys(){
  try{
