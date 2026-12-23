@@ -13,3 +13,6 @@ dna/
 vault_test/
 *.jsonl
 node_modules/
+*.py[cod]
+.venv/
+.env
